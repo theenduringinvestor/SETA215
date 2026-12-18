@@ -1,5 +1,374 @@
-@import url('gm.css');
+/* Reset */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
 
+/* Page */
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background: black;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+}
+
+/* ---------------- TOP BAR ---------------- */
+
+.top-bar {
+  position: absolute;
+  top: 0;
+  width: 100%;
+  display: flex;
+  justify-content: flex-end;
+  padding: 16px;
+}
+
+.site-logo {
+  position: absolute;
+  top: calc(50% + 10px);
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.site-logo img {
+  display: block;
+  width: 210px;
+  height: auto;
+  object-fit: contain;
+}
+
+@media (max-width: 600px) {
+  .site-logo img {
+    width: min(250px, calc(100vw - 112px));
+  }
+}
+
+/* Launcher Button */
+.apps-button {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border: none;
+  background: transparent;
+  display: grid;
+  grid-template-columns: repeat(3, 6px);
+  grid-template-rows: repeat(3, 6px);
+  gap: 4px;
+  justify-content: center;
+  align-content: center;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.apps-button span {
+  width: 6px;
+  height: 6px;
+  background: red;
+  border-radius: 50%;
+}
+
+.apps-button:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 2px;
+}
+
+/* ---------------- APPS PANEL ---------------- */
+
+.apps-panel {
+  position: absolute;
+  top: 60px;
+  right: 16px;
+  z-index: 9;
+  width: calc(100vw - 32px);
+  max-width: 350px;
+  background: black;
+  border: 1px solid red;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.25);
+  padding: 12px;
+
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  align-content: start;
+  max-height: calc(100vh - 76px);
+  max-height: calc(100dvh - 76px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transform: translateY(-10px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+
+.apps-panel--open {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay: 0s;
+}
+
+/* App Tile */
+.apps-tile {
+  text-decoration: none;
+  color: red;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 4px;
+  border-radius: 12px;
+  background-color: black;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.apps-tile:focus:not(:focus-visible) {
+  outline: none;
+}
+
+.apps-tile:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 1px;
+}
+
+.apps-tile img {
+  width: 64px;
+  height: 64px;
+  margin-bottom: 6px;
+  object-fit: contain;
+}
+
+.apps-tile span {
+  font-size: 13px;
+}
+
+.apps-more {
+  grid-column: 1 / -1;
+  justify-self: center;
+  margin: 8px 0 4px;
+  padding: 9px 18px;
+  border: 1px solid red;
+  border-radius: 20px;
+  background: black;
+  color: red;
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.apps-more:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 2px;
+}
+
+/* Gallery Styles */
+.gallery-wrapper {
+  width: 100%;
+  padding-top: 80px;
+  padding-bottom: 40px;
+  background: black;
+  display: flex;
+  justify-content: center;
+}
+
+.gallery-container {
+  width: 100%;
+  padding: 20px 16px;
+  display: grid;
+  gap: 12px;
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+.gallery-item {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  cursor: pointer;
+  border-radius: 8px;
+  overflow: hidden;
+  background: black;
+  border: 1px solid red;
+}
+
+.gallery-item img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.gallery-item:focus-visible {
+  outline: 2px solid red;
+  outline-offset: 2px;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  z-index: 1000;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.95);
+  overflow: auto;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.modal.open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-content {
+  position: relative;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.modal-content img {
+  max-width: 60vw;
+  max-height: 60vh;
+  object-fit: contain;
+  user-select: none;
+  pointer-events: none;
+  -webkit-user-drag: none;
+  -webkit-touch-callout: none;
+}
+
+.modal-close {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  color: red;
+  font-size: 40px;
+  font-weight: bold;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  padding: 10px;
+  line-height: 1;
+  z-index: 1001;
+}
+
+@media (max-width: 1200px) {
+  .gallery-container {
+    padding: 16px 12px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 768px) {
+  .gallery-container {
+    padding: 12px 8px;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 600px) {
+  .gallery-wrapper {
+    padding-top: 70px;
+  }
+
+  .gallery-container {
+    padding: 10px 6px;
+    gap: 6px;
+  }
+
+  .modal-close {
+    top: 15px;
+    right: 20px;
+    font-size: 32px;
+    padding: 8px;
+  }
+}
+
+.site-footer {
+  width: 100%;
+  margin-top: auto;
+  padding: 20px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #000;
+  color: #fff;
+  text-align: center;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px 20px;
+}
+
+.footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px 24px;
+}
+
+.footer-links a {
+  color: red;
+  text-decoration: none;
+}
+
+.instagram-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.instagram-link img {
+  display: block;
+  width: 32px;
+  height: 32px;
+}
+
+.site-footer p {
+  margin: 0;
+  color: red;
+}
+
+/* YB GALLERY - 7 COLUMNS */
 .yb-gallery {
   grid-template-columns: repeat(7, 1fr);
 }
